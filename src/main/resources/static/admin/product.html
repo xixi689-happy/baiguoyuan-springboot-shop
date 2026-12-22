@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>商品管理</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Microsoft Yahei", sans-serif;
+    }
+    body {
+      background-color: #f5f7fa;
+    }
+    /* 顶部导航统一主题色 #183059 和管理员登录、前台页面一致 */
+    .top-nav {
+      background: #183059;
+      padding: 0 30px;
+      width: 100%;
+      height: 60px;
+      line-height: 60px;
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 9999;
+    }
+    .top-nav a {
+      color: #fff;
+      margin-right: 28px;
+      text-decoration: none;
+      font-size: 16px;
+    }
+    .top-nav a:hover {
+      color: #d2dfff;
+    }
+    /* 主体容器下移避开固定导航 */
+    .container {
+      width: 94%;
+      margin: 80px auto 30px;
+    }
+    h2 {
+      color: #183059;
+      margin-bottom: 20px;
+      font-size: 24px;
+    }
+    /* 新增按钮统一主题深蓝 */
+    .btn-add {
+      padding: 7px 18px;
+      background: #183059;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      margin-bottom: 18px;
+      font-size: 15px;
+    }
+    /* 表格卡片样式 */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #ffffff;
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 1px 9px rgba(0,0,0,0.06);
+    }
+    th, td {
+      border: 1px solid #eee;
+      padding: 11px 8px;
+      text-align: center;
+      font-size:15px;
+    }
+    th {
+      background: #f0f4fa;
+      color: #183059;
+    }
+    /* 编辑删除按钮 */
+    .btn {
+      padding: 5px 9px;
+      margin: 0 4px;
+      cursor: pointer;
+      border: none;
+      color: #fff;
+      border-radius:3px;
+    }
+    .edit {
+      background: #39b54a;
+    }
+    .del {
+      background: #ed4840;
+    }
+    /* 弹窗遮罩 */
+    .mask {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.35);
+      display: none;
+      z-index:99999;
+    }
+    .dialog {
+      width: 460px;
+      background: #fff;
+      padding: 24px;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%,-50%);
+      border-radius:6px;
+      box-shadow:0 2px 15px rgba(0,0,0,0.12);
+    }
+    .dialog h3{
+      color:#183059;
+      margin-bottom:15px;
+      padding-bottom:8px;
+      border-bottom:1px solid #eee;
+    }
+    .dialog input {
+      width: 100%;
+      margin:9px 0;
+      padding:9px 12px;
+      border:1px solid #ddd;
+      border-radius:4px;
+      background:#fffbd0;
+      font-size:15px;
+    }
+    .dialog input:focus{
+      outline:none;
+      border-color:#183059;
+    }
+    .dialog button {
+      margin-top:12px;
+      padding:7px 18px;
+      cursor: pointer;
+      border:none;
+      border-radius:4px;
+    }
+    .dialog button:first-of-type{
+      background:#183059;
+      color:#fff;
+      margin-right:10px;
+    }
+    .dialog button:last-of-type{
+      background:#cccccc;
+      color:#333;
+    }
+  </style>
+</head>
+<body>
+<!-- 顶部导航 统一全局样式【新增用户管理】 -->
+<div class="top-nav">
+  <a href="/admin/index.html">后台首页</a>
+  <a href="/admin/product.html">商品管理</a>
+  <a href="/admin/order.html">订单管理</a>
+  <a href="/admin/user.html">用户管理</a>
+  <a href="javascript:logout()">退出登录</a>
+</div>
+<script>
+  function logout(){
+    fetch("/admin/logout").then(res=>{
+      location.href="/admin/login.html"
+    })
+  }
+</script>
+
+<div class="container">
+  <h2>百果园商品管理</h2>
+  <button class="btn-add" onclick="openAddDialog()">新增商品</button>
+
+  <!-- 商品列表 -->
+  <table>
+    <thead>
+    <tr>
+      <th>ID</th>
+      <th>商品名称</th>
+      <th>产地</th>
+      <th>价格</th>
+      <th>库存</th>
+      <th>简介</th>
+      <th>操作</th>
+    </tr>
+    </thead>
+    <tbody id="tableBody"></tbody>
+  </table>
+</div>
+
+<!-- 新增/编辑弹窗 -->
+<div class="mask" id="mask">
+  <div class="dialog">
+    <h3 id="dialogTitle">新增商品</h3>
+    <input type="hidden" id="proId">
+    商品名称：<input type="text" id="proName"><br>
+    产地：<input type="text" id="proAddr"><br>
+    价格：<input type="number" step="0.01" id="proPrice"><br>
+    库存：<input type="number" id="proStock"><br>
+    图片地址：<input type="text" id="proImg"><br>
+    商品简介：<input type="text" id="proIntro"><br>
+    分类ID：<input type="number" id="cateId"><br>
+    <button onclick="saveData()">保存</button>
+    <button onclick="closeDialog()">取消</button>
+  </div>
+</div>
+
+<script>
+  // 页面加载查询列表
+  window.onload = getProductList;
+
+  // 查询商品列表
+  function getProductList() {
+    fetch("/admin/product/list")
+            .then(res => res.json())
+            .then(ret => {
+              if(ret.code !== 200){
+                alert(ret.msg);
+                location.href = "/admin/login.html";
+                return;
+              }
+              let list = ret.data;
+              let html = "";
+              if(list.length === 0){
+                html = "<tr><td colspan='7'>暂无商品数据</td></tr>";
+              }else{
+                list.forEach(item => {
+                  html += `
+                    <tr>
+                        <td>${item.id}</td>
+                        <td>${item.productName}</td>
+                        <td>${item.address}</td>
+                        <td>${item.price}</td>
+                        <td>${item.stock}</td>
+                        <td>${item.intro || '无'}</td>
+                        <td>
+                            <button class="btn edit" onclick="openEditDialog(${item.id})">编辑</button>
+                            <button class="btn del" onclick="delProduct(${item.id})">删除</button>
+                        </td>
+                    </tr>
+                    `;
+                })
+              }
+              document.getElementById("tableBody").innerHTML = html;
+            })
+  }
+
+  // 打开新增弹窗
+  function openAddDialog(){
+    document.getElementById("dialogTitle").innerText = "新增商品";
+    // 清空表单
+    document.getElementById("proId").value = "";
+    document.getElementById("proName").value = "";
+    document.getElementById("proAddr").value = "";
+    document.getElementById("proPrice").value = "";
+    document.getElementById("proStock").value = "";
+    document.getElementById("proImg").value = "";
+    document.getElementById("proIntro").value = "";
+    document.getElementById("cateId").value = "";
+    document.getElementById("mask").style.display = "block";
+  }
+
+  // 打开编辑弹窗
+  function openEditDialog(id){
+    fetch("/admin/product/"+id)
+            .then(res=>res.json())
+            .then(ret=>{
+              if(ret.code !== 200) return;
+              let p = ret.data;
+              document.getElementById("dialogTitle").innerText = "编辑商品";
+              document.getElementById("proId").value = p.id;
+              document.getElementById("proName").value = p.productName;
+              document.getElementById("proAddr").value = p.address;
+              document.getElementById("proPrice").value = p.price;
+              document.getElementById("proStock").value = p.stock;
+              document.getElementById("proImg").value = p.img || "";
+              document.getElementById("proIntro").value = p.intro || "";
+              document.getElementById("cateId").value = p.categoryId || "";
+              document.getElementById("mask").style.display = "block";
+            })
+  }
+
+  // 关闭弹窗
+  function closeDialog(){
+    document.getElementById("mask").style.display = "none";
+  }
+
+  // 保存（新增/编辑）
+  function saveData(){
+    let id = document.getElementById("proId").value;
+    let name = document.getElementById("proName").value;
+    let addr = document.getElementById("proAddr").value;
+    let price = document.getElementById("proPrice").value;
+    let stock = document.getElementById("proStock").value;
+    let img = document.getElementById("proImg").value;
+    let intro = document.getElementById("proIntro").value;
+    let cateId = document.getElementById("cateId").value;
+
+    if(!name || !addr || !price || !stock){
+      alert("请填写必填项");
+      return;
+    }
+
+    let url = "";
+    if(id){
+      url = "/admin/product/update";
+    }else{
+      url = "/admin/product/add";
+    }
+
+    fetch(url,{
+      method:"POST",
+      headers:{"Content-Type":"application/x-www-form-urlencoded"},
+      body:`id=${id}&productName=${name}&address=${addr}&price=${price}&stock=${stock}&img=${img}&intro=${intro}&categoryId=${cateId}`
+    })
+            .then(res=>res.json())
+            .then(ret=>{
+              alert(ret.msg);
+              closeDialog();
+              getProductList();
+            })
+  }
+
+  // 删除商品
+  function delProduct(id){
+    if(!confirm("确定删除该商品？")) return;
+    fetch("/admin/product/delete/"+id,{method:"DELETE"})
+            .then(res=>res.json())
+            .then(ret=>{
+              alert(ret.msg);
+              getProductList();
+            })
+  }
+</script>
+</body>
+</html>

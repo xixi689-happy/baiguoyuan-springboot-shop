@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>个人中心 | 百果园生鲜商城</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Microsoft Yahei", sans-serif;
+    }
+    body {
+      background-color: #f7f9f9;
+    }
+    /* 顶部深蓝色导航 */
+    .header {
+      width: 100%;
+      height:72px;
+      background:#0f2852;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:0 60px;
+    }
+    .logo{
+      font-size:26px;
+      color:#fff;
+      font-weight:bold;
+    }
+    .nav a{
+      margin:0 14px;
+      text-decoration:none;
+      color:#ffffff;
+      font-size:16px;
+    }
+    .nav a:hover{color:#86d9a9;}
+    .nav a.active{color:#86d9a9;}
+
+    .container{
+      width:1200px;
+      margin:40px auto;
+      display:flex;
+      gap:30px;
+    }
+    /* 左侧侧边栏 */
+    .left-sidebar{
+      width:230px;
+      background:#fff;
+      border-radius:8px;
+      overflow:hidden;
+      box-shadow:0 2px 12px rgba(0,0,0,0.06);
+    }
+    .sidebar-title{
+      background:#0f2852;
+      color:#fff;
+      padding:18px 22px;
+      font-size:18px;
+    }
+    .left-sidebar ul{list-style:none;}
+    .left-sidebar ul li a{
+      display:block;
+      padding:16px 24px;
+      color:#333;
+      text-decoration:none;
+      border-bottom:1px solid #f2f2f2;
+    }
+    .left-sidebar ul li a.active{
+      background:#eaf9f0;
+      color:#27ae60;
+    }
+    .left-sidebar ul li a:hover{
+      background:#f0fbf5;
+      color:#27ae60;
+    }
+
+    /* 右侧内容卡片 */
+    .main-content{
+      flex:1;
+      background:#fff;
+      border-radius:8px;
+      padding:40px 50px;
+      min-height:540px;
+      box-shadow:0 2px 12px rgba(0,0,0,0.06);
+    }
+    .main-content h2{
+      color:#0f2852;
+      padding-bottom:12px;
+      border-bottom:1px solid #eee;
+      margin-bottom:32px;
+    }
+    .form-row{
+      margin:26px 0;
+      display:flex;
+      align-items:center;
+    }
+    .form-row label{
+      width:135px;
+      font-size:15px;
+      color:#444;
+    }
+    .form-row input{
+      width:360px;
+      padding:10px 14px;
+      border:1px solid #ddd;
+      border-radius:5px;
+      font-size:15px;
+    }
+    .form-row input:focus{
+      border-color:#27ae60;
+      outline:none;
+    }
+    .form-row span{
+      font-size:15px;
+      color:#555;
+    }
+    .btn-green{
+      background:#27ae60;
+      color:#fff;
+      border:none;
+      padding:11px 28px;
+      border-radius:5px;
+      cursor:pointer;
+      font-size:15px;
+    }
+    .btn-green:hover{background:#219452;}
+    /* 隐藏面板 */
+    #panel-pwd{
+      display: none;
+    }
+  </style>
+</head>
+<body>
+<div class="header">
+  <div class="logo">百果园生鲜商城</div>
+  <div class="nav">
+    <a href="index.html">首页</a>
+    <a href="productList.html">商品中心</a>
+    <a href="cart.html">购物车</a>
+    <a href="address.html">收货地址</a>
+    <a href="order.html">我的订单</a>
+    <a href="person.html" class="active">个人中心</a>
+    <a href="javascript:logout()">退出登录</a>
+  </div>
+</div>
+
+<div class="container">
+  <div class="left-sidebar">
+    <div class="sidebar-title">个人中心菜单</div>
+    <ul>
+      <li><a onclick="changeTab('info')" class="active">个人资料</a></li>
+      <li><a onclick="changeTab('pwd')">修改密码</a></li>
+    </ul>
+  </div>
+
+  <div class="main-content">
+    <!-- 资料面板 -->
+    <div id="panel-info">
+      <h2>个人基础资料</h2>
+      <div class="form-row">
+        <label>用户ID：</label>
+        <span id="userIdShow"></span>
+      </div>
+      <div class="form-row">
+        <label>昵称：</label>
+        <input type="text" id="nickName">
+      </div>
+      <div class="form-row">
+        <label>手机号码：</label>
+        <input type="text" id="userPhone">
+      </div>
+      <div class="form-row">
+        <label>邮箱：</label>
+        <input type="text" id="userEmail">
+      </div>
+      <div class="form-row">
+        <label>注册时间：</label>
+        <span id="regTime"></span>
+      </div>
+      <div class="form-row">
+        <label></label>
+        <button class="btn-green" onclick="saveUserInfo()">保存修改</button>
+      </div>
+    </div>
+
+    <!-- 改密面板 -->
+    <div id="panel-pwd">
+      <h2>修改登录密码</h2>
+      <div class="form-row">
+        <label>原密码：</label>
+        <input type="password" id="oldPwd">
+      </div>
+      <div class="form-row">
+        <label>新密码：</label>
+        <input type="password" id="newPwd">
+      </div>
+      <div class="form-row">
+        <label>确认新密码：</label>
+        <input type="password" id="confirmPwd">
+      </div>
+      <div class="form-row">
+        <label></label>
+        <button class="btn-green" onclick="modifyPwd()">确认修改</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let currentUserId = null;
+  window.onload = function(){
+    loadUserInfo();
+  }
+
+  // 切换方法【最简可用版，必能切换】
+  function changeTab(type){
+    // 切换菜单高亮
+    let allA = document.querySelectorAll(".left-sidebar a");
+    allA.forEach(a=>a.classList.remove("active"));
+    event.target.classList.add("active");
+    // 控制面板显示隐藏
+    document.getElementById("panel-info").style.display = "none";
+    document.getElementById("panel-pwd").style.display = "none";
+    if(type === 'info'){
+      document.getElementById("panel-info").style.display = "block";
+      loadUserInfo();
+    }else{
+      document.getElementById("panel-pwd").style.display = "block";
+    }
+  }
+
+  // 加载用户信息
+  function loadUserInfo(){
+    fetch("/user/getLoginUser")
+            .then(res=>res.json())
+            .then(data=>{
+              if(data.code !== 200){
+                currentUserId = null;
+                return;
+              }
+              currentUserId = data.data.id;
+              fetch("/user/getInfo/"+currentUserId)
+                      .then(res=>res.json())
+                      .then(res=>{
+                        let u = res.data;
+                        document.getElementById("userIdShow").innerText = u.id;
+                        document.getElementById("nickName").value = u.nickname;
+                        document.getElementById("userPhone").value = u.phone;
+                        document.getElementById("userEmail").value = u.email;
+                        document.getElementById("regTime").innerText = u.createTime;
+                      })
+            })
+  }
+
+  // 保存资料
+  function saveUserInfo(){
+    if(!currentUserId) return;
+    let params = new URLSearchParams();
+    params.append("id",currentUserId);
+    params.append("nickname",document.getElementById("nickName").value.trim());
+    params.append("phone",document.getElementById("userPhone").value.trim());
+    params.append("email",document.getElementById("userEmail").value.trim());
+    fetch("/user/updateInfo",{method:"POST",body:params})
+            .then(res=>res.json())
+            .then(r=>{
+              alert(r.msg);
+              if(r.code===200) loadUserInfo();
+            })
+  }
+
+  // 修改密码
+  function modifyPwd(){
+    if(!currentUserId) return;
+    let old = document.getElementById("oldPwd").value.trim();
+    let np = document.getElementById("newPwd").value.trim();
+    let cp = document.getElementById("confirmPwd").value.trim();
+    if(np !== cp){
+      alert("两次新密码不一致");
+      return;
+    }
+    let params = new URLSearchParams();
+    params.append("userId",currentUserId);
+    params.append("oldPwd",old);
+    params.append("newPwd",np);
+    fetch("/user/updatePwd",{method:"POST",body:params})
+            .then(res=>res.json())
+            .then(r=>{
+              alert(r.msg);
+              if(r.code===200) location.href="login.html";
+            })
+  }
+
+  // 退出登录
+  function logout(){
+    fetch("/user/logout",{method:"POST"})
+            .then(res=>res.json())
+            .then(r=>{
+              alert(r.msg);
+              location.href="login.html";
+            })
+  }
+</script>
+</body>
+</html>

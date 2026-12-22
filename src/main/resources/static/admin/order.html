@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>后台订单管理</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Microsoft Yahei", sans-serif;
+    }
+    body {
+      background-color: #f5f7fa;
+    }
+    /* 顶部导航统一主题深蓝色 #183059 */
+    .top-nav {
+      background: #183059;
+      width: 100%;
+      height: 60px;
+      line-height: 60px;
+      padding: 0 30px;
+    }
+    .top-nav a {
+      color: #fff;
+      margin-right: 28px;
+      text-decoration: none;
+      font-size: 16px;
+    }
+    .top-nav a:hover {
+      color: #d2dfff;
+    }
+    /* 主体容器避开固定导航 */
+    .container {
+      width: 94%;
+      margin: 80px auto 30px;
+    }
+    h2 {
+      color: #183059;
+      margin-bottom: 20px;
+      font-size: 24px;
+    }
+    /* 表格卡片样式 */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #ffffff;
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 1px 9px rgba(0,0,0,0.06);
+    }
+    th, td {
+      border: 1px solid #eee;
+      padding: 11px 8px;
+      text-align: center;
+      font-size:15px;
+    }
+    th {
+      background: #f0f4fa;
+      color: #183059;
+    }
+    /* 按钮配色和商品管理统一：查看灰、发货绿、完成深蓝 */
+    button {
+      padding: 5px 9px;
+      margin: 0 4px;
+      cursor: pointer;
+      border: none;
+      color: #fff;
+      border-radius:3px;
+    }
+    .detail {
+      background: #909399;
+    }
+    .send {
+      background: #39b54a;
+    }
+    .finish {
+      background: #183059;
+    }
+    /* 详情弹窗 */
+    .mask {
+      position: fixed;
+      top:0;left:0;
+      width:100%;height:100%;
+      background:rgba(0,0,0,0.35);
+      display:none;
+      z-index:99999;
+    }
+    .dialog {
+      width: 600px;
+      background: #fff;
+      padding: 24px;
+      position: absolute;
+      top: 50%;left: 50%;
+      transform: translate(-50%,-50%);
+      border-radius:6px;
+      box-shadow:0 2px 15px rgba(0,0,0,0.12);
+    }
+    .dialog h3 {
+      color:#183059;
+      margin-bottom:15px;
+      padding-bottom:8px;
+      border-bottom:1px solid #eee;
+    }
+    .dialog p {
+      margin:8px 0;
+      line-height:1.6;
+    }
+    .dialog button {
+      margin-top:12px;
+      background:#183059;
+    }
+  </style>
+</head>
+<body>
+<!--顶部导航【新增用户管理】-->
+<div class="top-nav">
+  <a href="/admin/index.html">后台首页</a>
+  <a href="/admin/product.html">商品管理</a>
+  <a href="/admin/order.html">订单管理</a>
+  <a href="/admin/user.html">用户管理</a>
+  <a href="javascript:logout()">退出登录</a>
+</div>
+<script>
+  function logout(){
+    fetch("/admin/logout").then(res=>{
+      location.href="/admin/login.html"
+    })
+  }
+</script>
+
+<div class="container">
+  <h2>平台订单管理</h2>
+  <table>
+    <thead>
+    <tr>
+      <th>订单ID</th>
+      <th>订单编号</th>
+      <th>用户ID</th>
+      <th>总金额</th>
+      <th>订单状态</th>
+      <th>下单时间</th>
+      <th>操作</th>
+    </tr>
+    </thead>
+    <tbody id="orderBody"></tbody>
+  </table>
+</div>
+
+<!-- 订单详情弹窗 -->
+<div class="mask" id="mask">
+  <div class="dialog" id="detailBox"></div>
+</div>
+
+<script>
+  window.onload = getOrderList;
+
+  // 获取全部订单
+  function getOrderList(){
+    fetch("/admin/order/list")
+            .then(res=>res.json())
+            .then(ret=>{
+              if(ret.code !== 200){
+                alert(ret.msg);
+                location.href="/admin/login.html";
+                return;
+              }
+              let list = ret.data;
+              let html = "";
+              if(list.length === 0){
+                html = "<tr><td colspan='7'>暂无订单数据</td></tr>";
+              }else{
+                list.forEach(order=>{
+                  let statusText = "";
+                  switch(order.status){
+                    case 1: statusText = "待付款";break;
+                    case 2: statusText = "待发货";break;
+                    case 3: statusText = "已发货";break;
+                    case 4: statusText = "已完成";break;
+                    case 5: statusText = "已取消";break;
+                  }
+                  let btnHtml = `<button class="detail" onclick="showDetail(${order.id})">查看详情</button>`;
+                  if(order.status === 2){
+                    btnHtml += `<button class="send" onclick="doSend(${order.id})">发货</button>`;
+                  }
+                  if(order.status === 3){
+                    btnHtml += `<button class="finish" onclick="doFinish(${order.id})">标记完成</button>`;
+                  }
+                  html += `
+                <tr>
+                    <td>${order.id}</td>
+                    <td>${order.orderNo}</td>
+                    <td>${order.userId}</td>
+                    <td>${order.totalPrice}</td>
+                    <td>${statusText}</td>
+                    <td>${order.createTime||''}</td>
+                    <td>${btnHtml}</td>
+                </tr>
+                `;
+                })
+              }
+              document.getElementById("orderBody").innerHTML = html;
+            })
+  }
+
+  // 查看订单详情
+  function showDetail(id){
+    fetch("/admin/order/detail/"+id)
+            .then(res=>res.json())
+            .then(ret=>{
+              if(ret.code !== 200) return;
+              let o = ret.data;
+              let itemHtml = "";
+              o.itemList.forEach(item=>{
+                itemHtml += `<p>${item.productName} × ${item.num}  单价：${item.productPrice}  小计：${item.subTotal}</p>`;
+              });
+              let addr = o.address;
+              let content = `
+            <h3>订单详情</h3>
+            <p>订单编号：${o.orderNo}</p>
+            <p>收货人：${addr.receiverName}  ${addr.phone}</p>
+            <p>收货地址：${addr.addressDetail}</p>
+            <hr>
+            ${itemHtml}
+            <hr>
+            <p>订单总金额：${o.totalPrice}</p>
+            <button onclick="closeMask()">关闭</button>
+        `;
+              document.getElementById("detailBox").innerHTML = content;
+              document.getElementById("mask").style.display = "block";
+            })
+  }
+
+  // 关闭弹窗
+  function closeMask(){
+    document.getElementById("mask").style.display = "none";
+  }
+
+  // 订单发货
+  function doSend(id){
+    if(!confirm("确认发货？")) return;
+    fetch("/admin/order/send/"+id,{method:"POST"})
+            .then(res=>res.json())
+            .then(ret=>{
+              alert(ret.msg);
+              getOrderList();
+            })
+  }
+
+  // 标记订单完成
+  function doFinish(id){
+    if(!confirm("确认标记订单已完成？")) return;
+    fetch("/admin/order/finish/"+id,{method:"POST"})
+            .then(res=>res.json())
+            .then(ret=>{
+              alert(ret.msg);
+              getOrderList();
+            })
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>百果园生鲜商城 - 我的订单</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;font-family:"Microsoft Yahei",sans-serif;}
+    body{background:#f7f9f8;}
+    /* 导航同商品中心 */
+    .header{background:#0f2b58;color:#fff;padding:18px 40px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:999;box-shadow:0 2px 8px rgba(15,43,88,0.12);}
+    .logo{font-size:24px;font-weight:bold;}
+    .nav a{color:#fff;text-decoration:none;margin:0 16px;font-size:16px;}
+    .nav a:hover{color:#86d9a9;transition:0.3s;}
+
+    /* 页面标题格式统一 */
+    .title{padding:35px 40px 15px;font-size:32px;border-bottom:3px solid #0f2b58;display:inline-block;margin:0 40px 30px;color:#222;}
+
+    /* 顶部下单结算卡片 */
+    .buy-box{margin:0 40px 30px;background:#fff;padding:24px;border-radius:16px;box-shadow:0 4px 18px rgba(15,43,88,0.08);}
+    .buy-box h4{font-size:18px;color:#222;margin-bottom:18px;}
+    .buy-box select{width:420px;height:42px;padding:0 14px;border:1px solid #ddd;border-radius:6px;outline:none;font-size:15px;margin-right:12px;}
+    .submit-order{height:42px;padding:0 26px;background:#0f2b58;color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:15px;}
+    .submit-order:hover{background:#0c2247;transition:0.3s;}
+
+    /* 订单小标题 */
+    .order-list-title{margin:0 40px 20px;font-size:22px;color:#222;}
+
+    /* 订单列表网格布局，和商品卡片一致 */
+    .container{padding:0 40px;display:grid;grid-template-columns:repeat(auto-fill,380px);gap:28px;margin-bottom:50px;}
+    /* 订单卡片 = 商品卡片样式 */
+    .order-item{background:#fff;border-radius:16px;box-shadow:0 4px 18px rgba(15,43,88,0.08);padding:22px;}
+    .order-item p{line-height:1.8;font-size:15px;color:#333;}
+    .order-status{display:inline-block;padding:3px 10px;border-radius:6px;font-size:13px;color:#fff;background:#409eff;margin:0 8px;}
+
+    /* 取消按钮 */
+    .cancel-order{width:100%;height:42px;background:#dc3545;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:15px;margin-top:12px;}
+    .cancel-order:hover{background:#c82333;transition:0.3s;}
+
+    /* 空订单整行居中卡片 */
+    .empty-tip{grid-column:1/-1;padding:60px;text-align:center;color:#888;font-size:16px;background:#fff;border-radius:16px;box-shadow:0 4px 18px rgba(15,43,88,0.08);}
+
+    /* 移动端自适应 */
+    @media(max-width:768px){
+      .header{flex-direction:column;padding:15px 20px;gap:12px;}
+      .nav{text-align:center;}
+      .title,.buy-box,.order-list-title{margin:0 15px;}
+      .container{padding:0 15px;grid-template-columns:1fr;}
+      .buy-box select{width:100%;margin-bottom:12px;}
+    }
+  </style>
+</head>
+<body>
+<div class="header">
+  <div class="logo">百果园生鲜商城</div>
+  <div class="nav">
+    <a href="index.html">首页</a>
+    <a href="productList.html">商品中心</a>
+    <a href="cart.html">购物车</a>
+    <a href="address.html">收货地址</a>
+    <a href="order.html">我的订单</a>
+    <a href="person.html">个人中心</a>
+    <a href="javascript:logout()">退出登录</a>
+  </div>
+</div>
+
+<div class="title">订单中心</div>
+
+<!-- 提交订单区域 -->
+<div class="buy-box">
+  <h4>结算购物车 · 提交新订单</h4>
+  <div>
+    <span>选择收货地址：</span>
+    <select id="addrSelect"></select>
+    <button class="submit-order" onclick="submitOrder()">确认提交订单</button>
+  </div>
+</div>
+
+<div class="order-list-title">我的全部订单</div>
+
+<!-- 订单卡片网格容器 -->
+<div class="container" id="orderList"></div>
+
+<script>
+  let addrList = [];
+  // 页面加载
+  window.onload = function(){
+    getAddress();
+    getOrderList();
+  }
+
+  // 加载收货地址下拉框：默认选中默认地址(isDefault=1)
+  function getAddress(){
+    fetch("/address/list")
+            .then(res=>res.json())
+            .then(ret=>{
+              if(ret.code !== 200){
+                alert(ret.msg);
+                location.href="login.html";
+                return;
+              }
+              addrList = ret.data;
+              let select = document.getElementById("addrSelect");
+              let html = "";
+              let defaultId = "";
+              addrList.forEach(item=>{
+                if(item.isDefault === 1){
+                  defaultId = item.id;
+                }
+                html += `<option value="${item.id}">${item.receiverName} ${item.phone} ${item.addressDetail} ${item.isDefault===1?'【默认】':''}</option>`;
+              });
+              select.innerHTML = html;
+              // 自动选中默认地址
+              if(defaultId){
+                select.value = defaultId;
+              }
+            })
+            .catch(err=>{
+              console.error(err);
+              alert("地址加载失败");
+            })
+  }
+
+  // 提交订单【关键修改：成功后刷新页面，不再调用getOrderList，消除二次弹窗失败】
+  function submitOrder(){
+    let addrId = document.getElementById("addrSelect").value;
+    if(!addrId){
+      alert("请先添加收货地址！");
+      return;
+    }
+    fetch("/order/create?addressId="+addrId,{method:"POST"})
+            .then(res=>res.json())
+            .then(ret=>{
+              alert(ret.msg);
+              // 刷新整个页面，自动执行onload重新加载地址+订单
+              location.reload();
+            })
+            .catch(err=>{
+              console.error(err);
+              alert("订单提交失败，请重试");
+            })
+  }
+
+  // 查询订单列表【关键：地址字段全部做空值判断，防止空对象.属性报错弹窗】
+  function getOrderList(){
+    fetch("/order/list")
+            .then(res=>res.json())
+            .then(ret=>{
+              if(ret.code !== 200){
+                alert(ret.msg);
+                location.href="login.html";
+                return;
+              }
+              let list = ret.data;
+              let html = "";
+              if(list.length === 0){
+                html = '<div class="empty-tip">您还没有任何订单，快去商品中心选购生鲜吧~</div>';
+              }else{
+                list.forEach(order=>{
+                  // 状态翻译
+                  let statusText = "";
+                  switch(order.status){
+                    case 1: statusText = "待付款";break;
+                    case 2: statusText = "待发货";break;
+                    case 3: statusText = "已发货";break;
+                    case 4: statusText = "已完成";break;
+                    case 5: statusText = "已取消";break;
+                    default: statusText = "未知状态";
+                  }
+                  // 商品明细
+                  let itemHtml = "";
+                  if(order.itemList && order.itemList.length>0){
+                    order.itemList.forEach(item=>{
+                      itemHtml += `<p>• ${item.productName} × ${item.num}  单价：￥${item.productPrice}</p>`;
+                    });
+                  }
+                  // ======地址空值处理======
+                  let name = order.address?.receiverName ?? "";
+                  let phone = order.address?.phone ?? "";
+                  let detail = order.address?.addressDetail ?? "";
+
+                  html += `
+            <div class="order-item">
+                <p>订单编号：${order.orderNo}
+                   <span class="order-status">${statusText}</span>
+                </p>
+                <p>订单总金额：￥${order.totalPrice}</p>
+                ${itemHtml}
+                <p>收货：${name} ${phone} ${detail}</p>
+                <p>下单时间：${order.createTime}</p>
+                ${order.status === 1 ? `<button class="cancel-order" onclick="cancelOrder(${order.id})">取消订单</button>` : ""}
+            </div>
+          `;
+                })
+              }
+              document.getElementById("orderList").innerHTML = html;
+            })
+            .catch(err=>{
+              console.error(err);
+              // console打印错误，正式环境可以注释弹窗
+              // alert("订单数据加载失败");
+            })
+  }
+
+  // 取消订单
+  function cancelOrder(orderId){
+    if(!confirm("确定取消该订单？")) return;
+    fetch("/order/cancel/"+orderId,{method:"POST"})
+            .then(res=>res.json())
+            .then(ret=>{
+              alert(ret.msg);
+              getOrderList();
+            })
+            .catch(err=>{
+              console.error(err);
+              alert("取消订单失败");
+            })
+  }
+
+  // 退出登录
+  function logout(){
+    fetch("/user/logout",{method:"POST"})
+            .then(res=>res.json())
+            .then(ret=>{
+              alert(ret.msg);
+              location.href = "login.html";
+            })
+            .catch(err=>{
+              console.error(err);
+              alert("退出登录失败");
+            })
+  }
+</script>
+</body>
+</html>

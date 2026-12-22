@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.baiguoyuan.mapper.OrdersMapper">
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO orders(user_id,order_no,address_id,total_price,status,create_time)
+        VALUES(#{userId},#{orderNo},#{addressId},#{totalPrice},#{status},NOW())
+    </insert>
+    <select id="selectByUserId" resultType="com.example.baiguoyuan.entity.Orders">
+        SELECT * FROM orders WHERE user_id = #{userId} ORDER BY create_time DESC
+    </select>
+
+    <select id="selectById" resultType="com.example.baiguoyuan.entity.Orders">
+        SELECT * FROM orders WHERE id = #{id}
+    </select>
+
+    <update id="updateStatus">
+        UPDATE orders SET status = #{status} WHERE id = #{id}
+    </update>
+    <select id="selectAllOrder" resultType="com.example.baiguoyuan.entity.Orders">
+        SELECT * FROM orders ORDER BY create_time DESC
+    </select>
+
+</mapper>

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.baiguoyuan.mapper.ProductMapper">
+    <!-- 商品模糊搜索 -->
+    <select id="searchProduct" resultType="com.example.baiguoyuan.entity.Product">
+        SELECT * FROM product WHERE status = 1
+                                AND productName LIKE CONCAT('%',#{key},'%')
+    </select>
+    <!--后台查询全部商品-->
+    <select id="selectAll" resultType="com.example.baiguoyuan.entity.Product">
+        SELECT * FROM product ORDER BY create_time DESC
+    </select>
+
+    <!--前台只查询上架商品 status=1-->
+    <select id="selectByStatusUp" resultType="com.example.baiguoyuan.entity.Product">
+        SELECT * FROM product WHERE status = 1 ORDER BY create_time DESC
+    </select>
+
+    <select id="selectById" resultType="com.example.baiguoyuan.entity.Product">
+        SELECT * FROM product WHERE id = #{id}
+    </select>
+
+    <!--新增商品：intro字段修正为detail_content，对应实体detailContent-->
+    <insert id="insert">
+        INSERT INTO product(productName,address,price,stock,cover_img,detail_content,category_id,status,create_time)
+        VALUES(#{productName},#{address},#{price},#{stock},#{coverImg},#{detailContent},#{categoryId},#{status},NOW())
+    </insert>
+
+    <!--修改商品：intro=#{intro 改为 detail_content=#{detailContent} -->
+    <update id="update">
+        UPDATE product
+        SET productName=#{productName},address=#{address},price=#{price},
+            stock=#{stock},cover_img=#{coverImg},detail_content=#{detailContent},category_id=#{categoryId},status=#{status}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM product WHERE id = #{id}
+    </delete>
+
+    <!--下单扣库存：只修改库存，无多余字段，原有逻辑保留正常-->
+    <update id="reduceStock">
+        UPDATE product SET stock = stock - #{num} WHERE id = #{id} AND stock >= #{num}
+    </update>
+
+</mapper>

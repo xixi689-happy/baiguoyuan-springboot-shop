@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>后台首页</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Microsoft Yahei", sans-serif;
+    }
+    body {
+      background-color: #f5f7fa;
+    }
+    /* 顶部导航和全后台统一主题色 #183059 */
+    .top-nav {
+      background: #183059;
+      width: 100%;
+      height: 60px;
+      line-height: 60px;
+      padding: 0 30px;
+    }
+    .top-nav a {
+      color: #fff;
+      margin-right: 28px;
+      text-decoration: none;
+      font-size: 16px;
+    }
+    .top-nav a:hover {
+      color: #d2dfff;
+    }
+    .container {
+      width: 94%;
+      margin: 80px auto;
+    }
+    h2 {
+      color: #183059;
+      margin-bottom: 30px;
+      font-size: 26px;
+    }
+    .welcome-box {
+      background: #fff;
+      padding: 40px;
+      border-radius: 6px;
+      box-shadow: 0 1px 9px rgba(0,0,0,0.06);
+    }
+    .welcome-box p {
+      font-size: 17px;
+      line-height: 2;
+      color: #333;
+    }
+    .menu-box {
+      margin-top:30px;
+      display:flex;
+      gap:20px;
+    }
+    .menu-item{
+      padding:15px 30px;
+      background:#183059;
+      border-radius:5px;
+    }
+    .menu-item a{
+      color:#fff;
+      text-decoration:none;
+      font-size:16px;
+    }
+  </style>
+</head>
+<body>
+<!--顶部导航【新增用户管理】-->
+<div class="top-nav">
+  <a href="/admin/index.html">后台首页</a>
+  <a href="/admin/product.html">商品管理</a>
+  <a href="/admin/order.html">订单管理</a>
+  <a href="/admin/user.html">用户管理</a>
+  <a href="javascript:logout()">退出登录</a>
+</div>
+<script>
+  function logout(){
+    fetch("/admin/logout").then(res=>{
+      location.href="/admin/login.html"
+    })
+  }
+</script>
+
+<div class="container">
+  <h2>百果园后台管理系统</h2>
+  <div class="welcome-box">
+    <p>欢迎进入百果园生鲜后台管理平台！</p>
+    <p>您可以通过上方导航栏或快捷按钮管理商品信息、处理用户订单、维护平台账号。</p>
+    <div class="menu-box">
+      <div class="menu-item"><a href="/admin/product.html">进入商品管理</a></div>
+      <div class="menu-item"><a href="/admin/order.html">进入订单管理</a></div>
+      <div class="menu-item"><a href="/admin/user.html">进入用户管理</a></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

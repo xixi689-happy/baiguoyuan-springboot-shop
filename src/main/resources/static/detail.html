@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>百果园生鲜商城 - 商品详情</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Microsoft Yahei", "PingFang SC", sans-serif;
+    }
+    body {
+      background-color: #f8f9fa;
+    }
+    /*导航栏*/
+    .header {
+      width: 100%;
+      height: 70px;
+      background: linear-gradient(135deg, #1a2a4a 0%, #243b67 100%);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 60px;
+      position: sticky;
+      top: 0;
+      z-index: 999;
+    }
+    .logo {
+      font-size: 24px;
+      font-weight: bold;
+      color: #ffffff;
+      letter-spacing: 2px;
+    }
+    .nav-menu a {
+      color: #e2e8f0;
+      text-decoration: none;
+      font-size: 16px;
+      margin-left: 35px;
+      padding: 8px 12px;
+      border-radius: 4px;
+      transition: all 0.3s ease;
+    }
+    .nav-menu a:hover {
+      background-color: rgba(255, 255, 255, 0.15);
+      color: #ffffff;
+    }
+    .container{
+      width:900px;
+      margin:40px auto;
+      display:flex;
+      gap:40px;
+      background:#fff;
+      padding:30px;
+      border-radius:12px;
+      box-shadow:0 4px 15px rgba(0,0,0,0.08);
+    }
+    .img-box{
+      width:360px;
+      height:360px;
+      border:1px solid #eee;
+      border-radius:8px;
+    }
+    .img-box img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+    }
+    .info-box{
+      flex:1;
+    }
+    .info-box h3{
+      font-size:24px;
+      color:#1a2a4a;
+      margin-bottom:15px;
+    }
+    .price{
+      font-size:26px;
+      color:#e53e3e;
+      font-weight:bold;
+      margin:15px 0;
+    }
+    .info-item{
+      font-size:15px;
+      color:#555;
+      margin:8px 0;
+    }
+    .desc{
+      color:#666;
+      line-height:28px;
+      margin-bottom:25px;
+    }
+    .num-area span{
+      margin-right:10px;
+    }
+    .num-area input{
+      width:60px;
+      height:36px;
+      padding:0 8px;
+      border:1px solid #dcdfe6;
+      border-radius:6px;
+    }
+    .btn{
+      padding:10px 24px;
+      border:none;
+      border-radius:8px;
+      font-size:15px;
+      cursor:pointer;
+      margin:0 8px;
+    }
+    .addCart{
+      background:linear-gradient(135deg,#1a2a4a,#243b67);
+      color:#fff;
+    }
+    .goCart{
+      background:#ff6b35;
+      color:#fff;
+    }
+    .backList{
+      background:#6c757d;
+      color:#fff;
+    }
+    .detail-block{
+      width:900px;
+      margin:0 auto 40px;
+      background:#fff;
+      padding:25px 30px;
+      border-radius:12px;
+      box-shadow:0 4px 15px rgba(0,0,0,0.08);
+    }
+    .detail-block h4{
+      font-size:18px;
+      color:#1a2a4a;
+      padding-bottom:12px;
+      border-bottom:1px solid #eee;
+      margin-bottom:15px;
+    }
+    .detail-text{
+      line-height:30px;
+      color:#444;
+      font-size:15px;
+    }
+    @media(max-width:768px){
+      .header{
+        height:auto;
+        flex-direction:column;
+        padding:15px 10px;
+      }
+      .nav-menu{margin-top:10px;}
+      .nav-menu a{margin:0 5px;font-size:13px;}
+      .container{
+        width:100%;
+        flex-direction:column;
+        align-items:center;
+      }
+      .img-box{width:280px;height:280px;}
+      .detail-block{
+        width:100%;
+        margin:0 10px 30px;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="header">
+  <div class="logo">百果园生鲜商城</div>
+  <div class="nav-menu">
+    <a href="index.html">首页</a>
+    <a href="productList.html">商品中心</a>
+    <a href="cart.html">购物车</a>
+    <a href="address.html">收货地址</a>
+    <a href="order.html">我的订单</a>
+    <a href="person.html">个人中心</a>
+    <a href="javascript:logout()">退出登录</a>
+  </div>
+</div>
+
+<div class="container">
+  <div class="img-box">
+    <img id="goodsImg" src="" alt="商品图片">
+  </div>
+  <div class="info-box">
+    <h3 id="goodsName">--</h3>
+    <div class="price">售价：￥<span id="goodsPrice">0.00</span></div>
+    <div class="info-item">产地：<span id="goodsAddress">暂无</span></div>
+    <div class="info-item">库存：<span id="goodsStock">0</span>件</div>
+    <div class="desc">商品简述：<span id="goodsDesc"></span></div>
+    <div class="num-area">
+      <span>购买数量：</span>
+      <input type="number" id="buyNum" value="1" min="1">
+    </div>
+    <!--新增返回商品中心按钮 backList-->
+    <div style="margin-top:30px;">
+      <button class="btn backList" onclick="location.href='productList.html'">返回商品中心</button>
+      <button class="btn addCart" onclick="addCart()">加入购物车</button>
+      <button class="btn goCart" onclick="location.href='cart.html'">去购物车结算</button>
+    </div>
+    <input type="hidden" id="proId">
+  </div>
+</div>
+
+<!--商品详细介绍区块-->
+<div class="detail-block">
+  <h4>商品详细介绍</h4>
+  <div class="detail-text" id="detailContent">暂无详细介绍</div>
+</div>
+
+<script>
+  //获取地址栏商品id
+  let pid = getUrlParam('id');
+  window.onload = function(){
+    if(!pid){
+      alert('参数错误，返回商品列表');
+      location.href="productList.html";
+      return;
+    }
+    getDetail();
+  }
+  //获取url参数
+  function getUrlParam(name){
+    let search = location.search.slice(1);
+    let arr = search.split('&');
+    for(let item of arr){
+      let kv = item.split('=');
+      if(kv[0]==name) return kv[1];
+    }
+    return null;
+  }
+
+  //根据商品名称匹配图片（和商品列表完全统一）
+  function getImgByName(name){
+    let imgSrc = "";
+    if(name === '阳光玫瑰葡萄'){
+      imgSrc = '/imgs/grape.jpg';
+    }else if(name === '赣南脐橙'){
+      imgSrc = '/imgs/orange.jpg';
+    }else if(name === '泰国山竹'){
+      imgSrc = '/imgs/mangosteen.jpg';
+    }else if(name === '红心火龙果'){
+      imgSrc = '/imgs/dragon.jpg';
+    }else if(name === '智利车厘子'){
+      imgSrc = '/imgs/cherry.jpg';
+    }else if(name === '妃子笑荔枝'){
+      imgSrc = '/imgs/litchi.jpg';
+    }else if(name === '黄心猕猴桃'){
+      imgSrc = '/imgs/kiwi.jpg';
+    }else if(name === '雪莲果'){
+      imgSrc = '/imgs/snowfruit.jpg';
+    }else if(name === '青皮芒果'){
+      imgSrc = '/imgs/mango.jpg';
+    }else if(name === '耙耙柑'){
+      imgSrc = '/imgs/papagan.jpg';
+    }else if(name === '草莓'){
+      imgSrc = '/imgs/strawberry.jpg';
+    }else if(name === '木瓜'){
+      imgSrc = '/imgs/papaya.jpg';
+    }else if(name === '青提'){
+      imgSrc = '/imgs/greenGrape.jpg';
+    }else if(name === '菠萝蜜'){
+      imgSrc = '/imgs/jackfruit.jpg';
+    }else if(name === '冬枣'){
+      imgSrc = '/imgs/winterJujube.jpg';
+    }else if(name === '西柚'){
+      imgSrc = '/imgs/grapefruit.jpg';
+    }else if(name === '无花果'){
+      imgSrc = '/imgs/fig.jpg';
+    }else if(name === '沙糖桔'){
+      imgSrc = '/imgs/sugarOrange.jpg';
+    }
+    return imgSrc;
+  }
+
+  //查询商品详情
+  function getDetail(){
+    fetch("/product/detail?id="+pid)
+            .then(res=>res.json())
+            .then(ret=>{
+              if(ret.code!==200){
+                alert(ret.msg);location.href="productList.html";return;
+              }
+              let p = ret.data;
+              document.getElementById('proId').value = p.id;
+              document.getElementById('goodsName').innerText = p.productName;
+              document.getElementById('goodsPrice').innerText = Number(p.price).toFixed(2);
+              //产地、库存赋值
+              document.getElementById('goodsAddress').innerText = p.address || '产地未知';
+              document.getElementById('goodsStock').innerText = p.stock || 0;
+
+              //商品简述：截取前
+              let fullDesc = p.detailContent || "";
+              let shortDesc = fullDesc.length>50 ? fullDesc.substring(0,50)+"..." : fullDesc || "暂无详细介绍";
+              document.getElementById('goodsDesc').innerText = shortDesc;
+              //下方完整详细介绍
+              document.getElementById('detailContent').innerText = fullDesc || "暂无详细产品介绍，果园直采新鲜直达。";
+
+              //图片：优先数据库coverImg，没有按名称匹配
+              let imgUrl = p.coverImg || getImgByName(p.productName);
+              document.getElementById('goodsImg').src = imgUrl;
+            })
+            .catch(()=>{
+              alert("商品数据加载失败");
+            })
+  }
+
+  //加入购物车（和列表接口统一）
+  function addCart(){
+    let id = document.getElementById('proId').value;
+    let num = document.getElementById('buyNum').value;
+    fetch(`/cart/add?productId=${id}&num=${num}`,{
+      method:"POST"
+    }).then(res=>res.json()).then(ret=>{
+      alert(ret.msg);
+      if(ret.msg.indexOf("登录")>-1){
+        location.href="login.html";
+      }
+    }).catch(()=>{
+      alert("加入购物车失败");
+    })
+  }
+
+  //退出登录
+  function logout(){
+    fetch("/user/logout",{method:"POST"})
+            .then(res=>res.json())
+            .then(ret=>{alert(ret.msg);location.href="login.html";})
+            .catch(()=>{alert("退出异常");})
+  }
+</script>
+</body>
+</html>

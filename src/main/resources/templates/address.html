@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>收货地址</title>
+</head>
+<body>
+<h3>我的收货地址</h3>
+<table border="1">
+  <tr>
+    <th>收件人</th>
+    <th>手机号</th>
+    <th>详细地址</th>
+  </tr>
+  <tr th:each="a : ${addressList}">
+    <td th:text="${a.name}"></td>
+    <td th:text="${a.phone}"></td>
+    <td th:text="${a.detail}"></td>
+  </tr>
+</table>
+
+<h4>新增收货地址</h4>
+<form action="/address/add" method="post">
+  用户ID：<input type="text" name="userId" th:value="${userId}"><br>
+  收件人：<input type="text" name="name"><br>
+  手机号：<input type="text" name="phone"><br>
+  详细地址：<input type="text" name="detail"><br>
+  <button type="submit">保存地址</button>
+</form>
+<a th:href="@{/(userId=${userId})}">返回首页</a>
+</body>
+</html>

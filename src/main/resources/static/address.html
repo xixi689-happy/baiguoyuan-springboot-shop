@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>百果园生鲜商城 - 收货地址管理</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;font-family:"Microsoft Yahei",sans-serif;}
+    body{background:#f7f9f8;}
+    /* 导航和商品列表完全统一 */
+    .header{background:#0f2b58;color:#fff;padding:18px 40px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:999;box-shadow:0 2px 8px rgba(15,43,88,0.12);}
+    .logo{font-size:24px;font-weight:bold;}
+    .nav a{color:#fff;text-decoration:none;margin:0 16px;font-size:16px;}
+    .nav a:hover{color:#86d9a9;transition:0.3s;}
+
+    /* 页面标题同商品列表 */
+    .title{padding:35px 40px 15px;font-size:32px;border-bottom:3px solid #0f2b58;display:inline-block;margin:0 40px 30px;color:#222;}
+
+    /* 新增地址表单区域 */
+    .add-box{margin:0 40px 30px;background:#fff;padding:24px;border-radius:16px;box-shadow:0 4px 18px rgba(15,43,88,0.08);display:flex;gap:12px;align-items:center;flex-wrap:wrap;}
+    .add-box label{font-size:16px;color:#222;}
+    .add-box input{width:170px;height:42px;padding:0 14px;border:1px solid #ddd;border-radius:6px;outline:none;font-size:15px;}
+    .add-btn{height:42px;padding:0 26px;background:#0f2b58;color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:15px;}
+    .add-btn:hover{background:#0c2247;transition:0.3s;}
+
+    /* 地址列表容器 网格排版和商品卡片一致 */
+    .container{padding:0 40px;display:grid;grid-template-columns:repeat(auto-fill,350px);gap:28px;margin-bottom:30px;}
+    /* 地址卡片样式对标商品pro-card */
+    .addr-item{background:#fff;border-radius:16px;box-shadow:0 4px 18px rgba(15,43,88,0.08);padding:22px;display:flex;flex-direction:column;gap:14px;}
+    /* 默认地址卡片高亮边框 */
+    .addr-item.default{border:2px solid #0f2b58;}
+    .default-tag{display:inline-block;background:#0f2b58;color:#fff;font-size:12px;padding:2px 6px;border-radius:4px;margin-bottom:4px;}
+    .addr-text{line-height:1.8;font-size:15px;color:#333;}
+    .addr-text b{font-size:17px;color:#222;}
+
+    /* 按钮组 */
+    .btn-group{display:flex;gap:10px;}
+    .del-btn{flex:1;height:42px;background:#dc3545;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:15px;}
+    .del-btn:hover{background:#c82333;transition:0.3s;}
+    .default-btn{flex:1;height:42px;background:#28a745;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:15px;}
+    .default-btn:hover{background:#218838;transition:0.3s;}
+
+    /* 空提示 */
+    .empty-tip{grid-column:1/-1;padding:60px;text-align:center;color:#888;font-size:16px;background:#fff;border-radius:16px;box-shadow:0 4px 18px rgba(15,43,88,0.08);}
+
+    /* 返回购物车按钮区域 */
+    .settle-back{margin:0 40px 50px;}
+    .back-cart{height:46px;padding:0 32px;background:#0f2b58;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:16px;}
+    .back-cart:hover{background:#0c2247;transition:0.3s;}
+
+    /* 移动端适配 */
+    @media(max-width:768px){
+      .header{flex-direction:column;padding:15px 20px;gap:12px;}
+      .nav{text-align:center;}
+      .title,.add-box,.settle-back{margin:0 15px;}
+      .container{padding:0 15px;grid-template-columns:1fr;}
+    }
+  </style>
+</head>
+<body>
+<div class="header">
+  <div class="logo">百果园生鲜商城</div>
+  <div class="nav">
+    <a href="index.html">首页</a>
+    <a href="productList.html">商品中心</a>
+    <a href="cart.html">购物车</a>
+    <a href="address.html">收货地址</a>
+    <a href="order.html">我的订单</a>
+    <a href="person.html">个人中心</a>
+    <a href="javascript:logout()">退出登录</a>
+  </div>
+</div>
+
+<div class="title">收货地址管理</div>
+
+<!-- 添加地址表单 -->
+<div class="add-box">
+  <label>收货人：</label>
+  <input id="receiverName" placeholder="填写姓名">
+  <label>手机号：</label>
+  <input id="phone" placeholder="11位手机号码">
+  <label>详细地址：</label>
+  <input id="addressDetail" placeholder="省市区+详细收货地址">
+  <button class="add-btn" onclick="saveAddr()">新增地址</button>
+</div>
+
+<!-- 地址卡片列表 -->
+<div class="container" id="addrList"></div>
+
+<!-- 返回购物车 -->
+<div class="settle-back">
+  <button class="back-cart" onclick="location.href='cart.html'">返回购物车结算</button>
+</div>
+
+<script>
+  let addrList = [];
+  window.onload = function(){
+    getAddress();
+  }
+  //新增地址【默认新增地址isDefault=0非默认】
+  function saveAddr(){
+    let receiverName = document.getElementById('receiverName').value.trim();
+    let phone = document.getElementById('phone').value.trim();
+    let addressDetail = document.getElementById('addressDetail').value.trim();
+    if(!receiverName||!phone||!addressDetail){
+      alert('请完善全部地址信息');
+      return;
+    }
+    fetch("/address/add",{
+      method:"POST",
+      headers:{"Content-Type":"application/x-www-form-urlencoded"},
+      body:"receiverName="+receiverName+"&phone="+phone+"&addressDetail="+addressDetail+"&isDefault=0"
+    }).then(res=>res.json()).then(ret=>{
+      alert(ret.msg);
+      document.getElementById('receiverName').value="";
+      document.getElementById('phone').value="";
+      document.getElementById('addressDetail').value="";
+      getAddress();
+    })
+  }
+  //查询地址渲染列表
+  function getAddress(){
+    fetch("/address/list")
+            .then(res=>res.json())
+            .then(ret=>{
+              if(ret.code!==200){
+                alert(ret.msg);location.href="login.html";return;
+              }
+              addrList = ret.data;
+              let html="";
+              if(addrList.length===0){
+                html='<div class="empty-tip">暂无收货地址，请添加新地址</div>';
+              }else{
+                addrList.forEach(item=>{
+                  //isDefault=1：默认地址加边框+默认标签
+                  let defaultClass = item.isDefault===1 ? 'addr-item default' : 'addr-item';
+                  let defaultTag = item.isDefault===1 ? '<span class="default-tag">默认地址</span>' : '';
+                  html+=`
+            <div class="${defaultClass}">
+              <div class="addr-text">
+                ${defaultTag}
+                <b>收货人：${item.receiverName}</b><br>
+                联系电话：${item.phone}<br>
+                详细地址：${item.addressDetail}
+              </div>
+              <div class="btn-group">
+                <button class="default-btn" onclick="setDefault(${item.id})">设为默认地址</button>
+                <button class="del-btn" onclick="delAddr(${item.id})">删除地址</button>
+              </div>
+            </div>
+          `
+                })
+              }
+              document.getElementById('addrList').innerHTML=html;
+            })
+  }
+  //设为默认地址：路径 /address/setDefault/{id}
+  function setDefault(id){
+    fetch(`/address/setDefault/${id}`,{method:"POST"})
+            .then(res=>res.json())
+            .then(ret=>{
+              alert(ret.msg);
+              getAddress();
+            })
+  }
+  //删除地址
+  function delAddr(id){
+    if(!confirm("确定删除该地址？"))return;
+    fetch("/address/delete/"+id,{method:"DELETE"})
+            .then(res=>res.json())
+            .then(ret=>{alert(ret.msg);getAddress();})
+  }
+  //退出登录
+  function logout(){
+    fetch("/user/logout",{method:"POST"})
+            .then(res=>res.json())
+            .then(ret=>{alert(ret.msg);location.href="login.html";})
+  }
+</script>
+</body>
+</html>

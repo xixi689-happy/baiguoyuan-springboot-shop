@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.baiguoyuan.mapper.OrderItemMapper">
+
+    <!--批量新增订单项，字段顺序与实体参数一一对应，已包含num-->
+    <insert id="batchInsert">
+        INSERT INTO order_item(order_id,product_id,product_name,product_price,num,sub_total)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.orderId},#{item.productId},#{item.productName},#{item.productPrice},#{item.num},#{item.subTotal})
+        </foreach>
+    </insert>
+
+    <!--根据订单id查询纯订单项数据-->
+    <select id="selectByOrderId" resultType="com.example.baiguoyuan.entity.OrderItem">
+        SELECT id,order_id,product_id,product_name,product_price,num,sub_total
+        FROM order_item WHERE order_id = #{orderId}
+    </select>
+
+    <!--订单详情关联查询，只取订单项字段，杜绝同名字段覆盖导致num丢失-->
+    <select id="listByOrderId" resultType="com.example.baiguoyuan.entity.OrderItem">
+        SELECT oi.id,
+               oi.order_id,
+               oi.product_id,
+               oi.product_name,
+               oi.product_price,
+               oi.num,
+               oi.sub_total
+        FROM order_item oi
+                 LEFT JOIN product p ON oi.product_id = p.id
+        WHERE oi.order_id = #{orderId}
+    </select>
+
+</mapper>

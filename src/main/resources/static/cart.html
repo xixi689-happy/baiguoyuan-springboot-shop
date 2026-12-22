@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>百果园生鲜商城 - 我的购物车</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:"Microsoft Yahei",sans-serif;}
+        body{background:#f7f9f8;}
+        /* 导航和商品列表统一样式 */
+        .header{background:#0f2b58;color:#fff;padding:18px 40px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:999;box-shadow:0 2px 8px rgba(15,43,88,0.12);}
+        .logo{font-size:24px;font-weight:bold;}
+        .nav a{color:#fff;text-decoration:none;margin:0 16px;font-size:16px;}
+        .nav a:hover{color:#86d9a9;transition:0.3s;}
+
+        /* 页面标题 */
+        .title{padding:35px 40px 15px;font-size:32px;border-bottom:3px solid #0f2b58;display:inline-block;margin:0 40px 30px;color:#222;}
+
+        /* 手动添加购物车区域 */
+        .add-box{margin:0 40px 30px;background:#fff;padding:24px;border-radius:16px;box-shadow:0 4px 18px rgba(15,43,88,0.08);display:flex;gap:12px;align-items:center;flex-wrap:wrap;}
+        .add-box label{font-size:16px;color:#222;}
+        .add-box input{width:140px;height:42px;padding:0 14px;border:1px solid #ddd;border-radius:6px;outline:none;font-size:15px;}
+        .add-btn{height:42px;padding:0 26px;background:#0f2b58;color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:15px;}
+        .add-btn:hover{background:#0c2247;transition:0.3s;}
+
+        /* 购物车列表容器 */
+        .container{padding:0 40px;display:grid;grid-template-columns:repeat(auto-fill,320px);gap:28px;margin-bottom:30px;}
+        /* 购物车卡片，和商品卡片样式统一 */
+        .cart-item{background:#fff;border-radius:16px;box-shadow:0 4px 18px rgba(15,43,88,0.08);padding:22px;}
+        .cart-info{line-height:1.8;font-size:15px;}
+        .cart-info b{font-size:17px;color:#222;display:block;margin-bottom:6px;}
+        .price-text{color:#e53935;font-weight:bold;font-size:16px;}
+
+        /* 数量加减按钮 */
+        .num-box{margin:12px 0;}
+        .num-btn{width:32px;height:32px;border:none;background:#eee;border-radius:4px;cursor:pointer;font-size:16px;}
+        .num-btn:hover{background:#ddd;transition:0.2s;}
+        .num-val{padding:0 10px;}
+
+        /* 删除按钮 */
+        .del-btn{width:100%;height:42px;background:#dc3545;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:15px;margin-top:8px;}
+        .del-btn:hover{background:#c82333;transition:0.3s;}
+
+        /* 空数据、加载提示 */
+        .empty-tip,.loading-tip{grid-column:1/-1;padding:60px;text-align:center;color:#888;font-size:16px;background:#fff;border-radius:16px;box-shadow:0 4px 18px rgba(15,43,88,0.08);}
+
+        /* 底部结算栏 */
+        .settle-wrap{margin:0 40px 50px;background:#fff;padding:22px 30px;border-radius:16px;box-shadow:0 4px 18px rgba(15,43,88,0.08);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px;}
+        .total-info{font-size:18px;}
+        .total-price{font-size:24px;color:#e53935;font-weight:bold;margin-left:10px;}
+        .pay-btn{height:46px;padding:0 32px;background:#0f2b58;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:16px;}
+        .pay-btn:hover{background:#0c2247;transition:0.3s;}
+
+        /* 移动端自适应 */
+        @media(max-width:768px){
+            .header{flex-direction:column;padding:15px 20px;gap:12px;}
+            .nav{text-align:center;}
+            .title,.add-box,.settle-wrap{margin:0 15px;}
+            .container{padding:0 15px;grid-template-columns:1fr;}
+        }
+    </style>
+</head>
+<body>
+<div class="header">
+    <div class="logo">百果园生鲜商城</div>
+    <div class="nav">
+        <a href="index.html">首页</a>
+        <a href="productList.html">商品中心</a>
+        <a href="cart.html">购物车</a>
+        <a href="address.html">收货地址</a>
+        <a href="order.html">我的订单</a>
+        <a href="person.html">个人中心</a>
+        <a href="javascript:logout()">退出登录</a>
+    </div>
+</div>
+
+<div class="title">我的购物车</div>
+
+<!-- 手动添加商品区域 -->
+<div class="add-box">
+    <label>商品ID：</label>
+    <input type="number" id="proId" value="1" min="1" placeholder="输入商品编号">
+    <label>购买数量：</label>
+    <input type="number" id="num" value="1" min="1" placeholder="最少1件">
+    <button class="add-btn" onclick="addCart()">加入购物车</button>
+</div>
+
+<!-- 购物车列表卡片区域 -->
+<div class="container" id="cartList"></div>
+
+<!-- 底部结算 -->
+<div class="settle-wrap">
+    <div class="total-info">
+        商品合计总价：<span class="total-price" id="totalMoney">￥0.00</span>
+    </div>
+    <button class="pay-btn" onclick="submitOrder()">去结算下单</button>
+</div>
+
+<script>
+    //全局购物车数据
+    let cartData = [];
+
+    window.onload = function(){
+        getCartList();
+    }
+
+    //添加商品进购物车
+    function addCart(){
+        let pid = document.getElementById("proId").value.trim();
+        let num = document.getElementById("num").value.trim();
+        if(!pid || Number(pid) <= 0){
+            alert("请输入合法商品ID");
+            return;
+        }
+        if(!num || Number(num) < 1){
+            alert("购买数量不能小于1");
+            return;
+        }
+        fetch("/cart/add",{
+            method:"POST",
+            headers:{"Content-Type":"application/x-www-form-urlencoded"},
+            body:"productId="+pid+"&quantity="+num
+        })
+            .then(res=>res.json())
+            .then(ret=>{
+                alert(ret.msg);
+                document.getElementById("proId").value = "";
+                document.getElementById("num").value = "1";
+                getCartList();
+            })
+            .catch(()=>{
+                alert("网络请求异常，请检查服务后重试");
+            })
+    }
+
+    //加载渲染购物车
+    function getCartList(){
+        const wrap = document.getElementById("cartList");
+        wrap.innerHTML = '<div class="loading-tip">正在加载购物车数据...</div>';
+        fetch("/cart/list")
+            .then(res=>res.json())
+            .then(ret=>{
+                if(ret.code !== 200){
+                    alert(ret.msg);
+                    location.href = "login.html";
+                    return;
+                }
+                cartData = ret.data;
+                wrap.innerHTML = "";
+                if(cartData.length === 0){
+                    wrap.innerHTML = '<div class="empty-tip">购物车暂无商品，前往【商品中心】选购生鲜！</div>';
+                    calcTotalPrice();
+                    return;
+                }
+                cartData.forEach(item=>{
+                    let name = item.productName || "【商品已下架/删除】";
+                    let price = item.price ? Number(item.price).toFixed(2) : "暂无报价";
+                    let itemSubTotal = item.price ? (item.price * item.quantity).toFixed(2) : "暂无小计";
+                    let html = `
+        <div class="cart-item">
+          <div class="cart-info">
+            <b>商品ID：${item.productId}</b>
+            商品名称：${name}<br/>
+            <span class="price-text">单价：￥${price}</span><br/>
+            <span class="price-text">单品小计：￥${itemSubTotal}</span>
+          </div>
+          <div class="num-box">
+            <button class="num-btn" onclick="updateNum(${item.id},${item.quantity-1})">-</button>
+            <span class="num-val">${item.quantity}</span>
+            <button class="num-btn" onclick="updateNum(${item.id},${item.quantity+1})">+</button>
+          </div>
+          <button class="del-btn" onclick="delCart(${item.id})">删除该商品</button>
+        </div>
+      `;
+                    wrap.innerHTML += html;
+                })
+                calcTotalPrice();
+            })
+            .catch(()=>{
+                document.getElementById("cartList").innerHTML = '<div class="empty-tip">数据加载失败，请刷新页面重试</div>';
+            })
+    }
+
+    //修改购物车数量
+    function updateNum(cartId,newNum){
+        if(newNum < 1){
+            alert("商品数量不能小于1，如需移除请点击删除");
+            return;
+        }
+        fetch("/cart/update",{
+            method:"POST",
+            headers:{"Content-Type":"application/x-www-form-urlencoded"},
+            body:"cartId="+cartId+"&quantity="+newNum
+        })
+            .then(res=>res.json())
+            .then(()=>{
+                getCartList();
+            })
+            .catch(()=>{
+                alert("修改数量失败");
+            })
+    }
+
+    //删除购物车
+    function delCart(cartId){
+        if(!confirm("确定从购物车移除该商品？"))return;
+        fetch("/cart/delete/"+cartId,{method:"DELETE"})
+            .then(res=>res.json())
+            .then(ret=>{
+                alert(ret.msg);
+                getCartList();
+            })
+            .catch(()=>{
+                alert("删除失败，请重试");
+            })
+    }
+
+    //计算总价
+    function calcTotalPrice(){
+        let total = 0;
+        cartData.forEach(item=>{
+            if(item.price) total += Number(item.price)*item.quantity;
+        })
+        document.getElementById("totalMoney").innerText = "￥"+total.toFixed(2);
+    }
+
+    //去结算跳转地址页
+    function submitOrder(){
+        if(cartData.length === 0){
+            alert("购物车暂无商品，无法结算！");
+            return;
+        }
+        location.href = "address.html";
+    }
+
+    //退出登录
+    function logout(){
+        fetch("/user/logout",{method:"POST"})
+            .then(res=>res.json())
+            .then(ret=>{
+                alert(ret.msg);
+                location.href="login.html";
+            })
+            .catch(()=>{
+                alert("退出登录失败");
+            })
+    }
+</script>
+</body>
+</html>

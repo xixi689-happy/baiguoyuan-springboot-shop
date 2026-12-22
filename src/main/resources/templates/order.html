@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>我的订单</title>
+</head>
+<body>
+<h3>我的订单列表</h3>
+<table border="1">
+  <tr>
+    <th>订单ID</th>
+    <th>订单金额</th>
+    <th>订单状态</th>
+    <th>收货地址</th>
+  </tr>
+  <tr th:each="o : ${orderList}">
+    <td th:text="${o.id}"></td>
+    <td th:text="${o.totalAmount}"></td>
+    <td th:if="${o.status == 0}">待付款</td>
+    <td th:if="${o.status == 1}">已付款</td>
+    <td th:if="${o.status == 2}">已发货</td>
+    <td th:if="${o.status == 3}">已完成</td>
+    <td th:text="${o.address}"></td>
+  </tr>
+</table>
+
+<h4>提交新订单</h4>
+<form action="/order/add" method="post">
+  用户ID：<input type="text" name="userId" th:value="${userId}"><br>
+  订单总金额：<input type="text" name="totalAmount"><br>
+  收货地址：<input type="text" name="address"><br>
+  <button type="submit">提交订单</button>
+</form>
+<a th:href="@{/(userId=${userId})}">返回首页</a>
+</body>
+</html>>

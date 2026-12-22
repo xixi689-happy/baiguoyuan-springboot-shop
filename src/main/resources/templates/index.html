@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>百果园首页</title>
+</head>
+<body>
+<h2>欢迎来到百果园生鲜商城</h2>
+<a href="/toLogin">用户登录</a>
+<hr>
+
+<!-- 导航链接，测试用固定用户ID=1（测试用户主键） -->
+<a href="/cart?userId=1">我的购物车</a> |
+<a href="/address?userId=1">收货地址</a> |
+<a href="/order?userId=1">我的订单</a>
+<hr>
+
+<h3>全部水果商品</h3>
+<div th:each="p : ${productList}">
+  <p>
+    商品名称：<span th:text="${p.name}"></span>
+    售价：<span th:text="${p.price}"></span> 元
+    库存：<span th:text="${p.stock}"></span>
+    分类：<span th:text="${p.category}"></span>
+  </p>
+</div>
+</body>
+</html>

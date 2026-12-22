@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.baiguoyuan.mapper.OrderMapper">
+
+    <select id="selectOrderByUserId" resultType="Order">
+        SELECT * FROM `order` WHERE user_id = #{userId} ORDER BY create_time DESC
+    </select>
+
+    <insert id="insertOrder">
+        INSERT INTO `order`(user_id,total_amount,status,address)
+        VALUES(#{userId},#{totalAmount},#{status},#{address})
+    </insert>
+
+
+</mapper>

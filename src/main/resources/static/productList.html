@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>百果园生鲜商城 - 商品列表</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;font-family:"Microsoft Yahei",sans-serif;}
+    body{background:#f7f9f8;}
+    .header{background:#0f2b58;color:#fff;padding:18px 40px;display:flex;justify-content:space-between;align-items:center;}
+    .logo{font-size:24px;font-weight:bold;}
+    .nav a{color:#fff;text-decoration:none;margin:0 16px;font-size:16px;}
+    .nav a:hover{color:#86d9a9;}
+    .search-box{padding:30px 40px;display:flex;gap:12px;align-items:center;}
+    #searchKey{width:360px;height:42px;padding:0 14px;border:1px solid #ddd;border-radius:6px;outline:none;font-size:15px;}
+    #searchBtn{height:42px;padding:0 26px;background:#0f2b58;color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:15px;}
+    #searchBtn:hover{background:#0c2247;transition:0.3s;}
+    .title{padding:0 40px 20px;font-size:32px;border-bottom:3px solid #0f2b58;display:inline-block;margin:0 40px 30px;color:#222;}
+    .container{padding:0 40px;display:grid;grid-template-columns:repeat(auto-fill,230px);gap:28px;}
+    .pro-card{background:#fff;border-radius:16px;box-shadow:0 4px 18px rgba(15,43,88,0.08);padding:22px;}
+    .pro-img{width:100%;height:140px;background:#f5f5f5;border-radius:10px;object-fit:cover;margin-bottom:12px;cursor:pointer;border:1px solid #eee;}
+    .p-name{font-size:18px;font-weight:bold;margin-bottom:8px;color:#222;cursor:pointer;}
+    .p-price{color:#e53935;font-size:22px;font-weight:bold;margin:10px 0;}
+    .p-info{font-size:14px;color:#555;line-height:1.7;margin-bottom:18px;}
+    .add-cart{width:100%;height:42px;background:#0f2b58;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:15px;}
+    .add-cart:hover{background:#0c2247;transition:0.3s;}
+  </style>
+</head>
+<body>
+<div class="header">
+  <div class="logo">百果园生鲜商城</div>
+  <div class="nav">
+    <a href="index.html">首页</a>
+    <a href="productList.html">商品中心</a>
+    <a href="cart.html">购物车</a>
+    <a href="address.html">收货地址</a>
+    <a href="order.html">我的订单</a>
+    <a href="person.html">个人中心</a>
+    <a href="login.html">退出登录</a>
+  </div>
+</div>
+
+<div class="search-box">
+  <input id="searchKey" placeholder="输入商品名称/品类进行搜索">
+  <button id="searchBtn">搜索</button>
+</div>
+
+<div class="title">全部生鲜商品</div>
+
+<div class="container" id="proWrap"></div>
+
+<script>
+  let proData = [];
+  const wrap = document.getElementById('proWrap');
+  const sKey = document.getElementById('searchKey');
+  const sBtn = document.getElementById('searchBtn');
+  const defaultImg = '';
+
+  // 添加购物车公共方法
+  function addToCart(productId){
+    fetch(`/cart/add?productId=${productId}&num=1`,{
+      method:"POST"
+    })
+            .then(res=>res.json())
+            .then(resp=>{
+              if(resp.code === 200){
+                alert("✅ 加入购物车成功！");
+              }else{
+                alert("❌ " + resp.msg);
+                if(resp.msg.includes("请先登录")){
+                  location.href="login.html";
+                }
+              }
+            })
+            .catch(err=>{
+              alert("请求异常，添加失败");
+              console.error(err);
+            })
+  }
+
+  function loadAll(){
+    fetch('/product/list')
+            .then(res=>res.json())
+            .then(json=>{
+              proData = json.data;
+              render(proData);
+            })
+  }
+
+  sBtn.onclick = ()=>{
+    let key = sKey.value.trim();
+    if(!key){
+      loadAll();
+      return;
+    }
+    fetch(`/product/search?keyword=${encodeURIComponent(key)}`)
+            .then(res=>res.json())
+            .then(json=>{
+              render(json.data);
+            })
+  }
+
+  function render(list){
+    wrap.innerHTML = '';
+    if(list.length === 0){
+      wrap.innerHTML = `<div style="padding:40px;color:#888;">暂无相关商品</div>`;
+      return;
+    }
+    list.forEach(item=>{
+      let imgSrc;
+      //初始3个
+      if(item.productName === '阳光玫瑰葡萄'){
+        imgSrc = '/imgs/grape.jpg';
+      }else if(item.productName === '赣南脐橙'){
+        imgSrc = '/imgs/orange.jpg';
+      }else if(item.productName === '泰国山竹'){
+        imgSrc = '/imgs/mangosteen.jpg';
+      }
+      //第一批新增5个
+      else if(item.productName === '红心火龙果'){
+        imgSrc = '/imgs/dragon.jpg';
+      }else if(item.productName === '智利车厘子'){
+        imgSrc = '/imgs/cherry.jpg';
+      }else if(item.productName === '妃子笑荔枝'){
+        imgSrc = '/imgs/litchi.jpg';
+      }else if(item.productName === '黄心猕猴桃'){
+        imgSrc = '/imgs/kiwi.jpg';
+      }else if(item.productName === '雪莲果'){
+        imgSrc = '/imgs/snowfruit.jpg';
+      }
+      //第二批新增10个
+      else if(item.productName === '青皮芒果'){
+        imgSrc = '/imgs/mango.jpg';
+      }else if(item.productName === '耙耙柑'){
+        imgSrc = '/imgs/papagan.jpg';
+      }else if(item.productName === '草莓'){
+        imgSrc = '/imgs/strawberry.jpg';
+      }else if(item.productName === '木瓜'){
+        imgSrc = '/imgs/papaya.jpg';
+      }else if(item.productName === '青提'){
+        imgSrc = '/imgs/greenGrape.jpg';
+      }else if(item.productName === '菠萝蜜'){
+        imgSrc = '/imgs/jackfruit.jpg';
+      }else if(item.productName === '冬枣'){
+        imgSrc = '/imgs/winterJujube.jpg';
+      }else if(item.productName === '西柚'){
+        imgSrc = '/imgs/grapefruit.jpg';
+      }else if(item.productName === '无花果'){
+        imgSrc = '/imgs/fig.jpg';
+      }else if(item.productName === '沙糖桔'){
+        imgSrc = '/imgs/sugarOrange.jpg';
+      }
+      else{
+        imgSrc = item.coverImg || defaultImg;
+      }
+      let html = `
+        <div class="pro-card">
+            <img class="pro-img" src="${imgSrc}" onclick="location.href='detail.html?id=${item.id}'">
+            <div class="p-name" onclick="location.href='detail.html?id=${item.id}'">${item.productName||''}</div>
+            <div class="p-price">￥${item.price||'0.00'}</div>
+            <div class="p-info">库存：${item.stock||0}<br>产地：${item.address||'暂无'}</div>
+            <button class="add-cart" onclick="addToCart(${item.id})">加入购物车</button>
+        </div>
+        `;
+      wrap.innerHTML += html;
+    })
+  }
+
+  window.onload = loadAll();
+</script>
+</body>
+</html>

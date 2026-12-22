@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.baiguoyuan.mapper.AddressMapper">
+
+    <select id="selectByUserId" resultType="com.example.baiguoyuan.entity.Address">
+        SELECT id,user_id,receiver_name,phone,address_detail,is_default,create_time
+        FROM address
+        WHERE user_id = #{userId}
+        ORDER BY is_default DESC, create_time DESC
+    </select>
+
+    <insert id="insert">
+        INSERT INTO address(user_id,receiver_name,phone,address_detail,is_default)
+        VALUES(#{userId},#{receiverName},#{phone},#{addressDetail},#{isDefault})
+    </insert>
+
+    <delete id="deleteById">
+        DELETE FROM address WHERE id = #{id}
+    </delete>
+
+    <update id="update">
+        UPDATE address
+        <set>
+            <if test="receiverName != null">receiver_name=#{receiverName},</if>
+            <if test="phone != null">phone=#{phone},</if>
+            <if test="addressDetail != null">address_detail=#{addressDetail},</if>
+            <if test="isDefault != null">is_default=#{isDefault}</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <update id="cancelAllDefault">
+        UPDATE address SET is_default = 0 WHERE user_id = #{uid}
+    </update>
+
+    <select id="selectById" resultType="com.example.baiguoyuan.entity.Address">
+        SELECT * FROM address WHERE id = #{id}
+    </select>
+
+</mapper>
